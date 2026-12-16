@@ -28,12 +28,21 @@
           - pre_patch_snapshot is defined
         fail_msg: "Missing pre_patch_snapshot: run this job in the same workflow after the pre-patching job."
 
+    - name: Validate injected Satellite credential environment
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'SATELLITE_SERVER_URL') | length > 0
+          - lookup('ansible.builtin.env', 'SATELLITE_USERNAME') | length > 0
+          - lookup('ansible.builtin.env', 'SATELLITE_PASSWORD') | length > 0
+        fail_msg: "Satellite credential environment is missing; attach your existing custom Satellite credential to this job template."
+        success_msg: "Satellite connection environment is present."
+      no_log: true
+
     - name: Query Satellite installable errata after patching
       redhat.satellite.host_errata_info:
-        server_url: "{{ satellite_url }}"
-        username: "{{ satellite_username }}"
-        password: "{{ satellite_password }}"
-        validate_certs: true
+        # Connection settings are read automatically from the AAP credential
+        # environment variables: SATELLITE_SERVER_URL, SATELLITE_USERNAME,
+        # SATELLITE_PASSWORD and SATELLITE_VALIDATE_CERTS.
         host: "{{ hostvars[item].satellite_host_name | default(item) }}"
       loop: "{{ assessment_hosts }}"
       loop_control:
