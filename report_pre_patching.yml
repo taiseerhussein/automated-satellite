@@ -34,14 +34,14 @@
         server_url: "{{ satellite_url }}"
         username: "{{ satellite_username }}"
         password: "{{ satellite_password }}"
-        validate_certs: true
+        validate_certs: false
         host: "{{ hostvars[item].satellite_host_name | default(item) }}"
       loop: "{{ assessment_hosts }}"
       loop_control:
         label: "{{ item }}"
       register: pre_satellite_results
       failed_when: false
-      no_log: true
+      # no_log: true
 
     - name: Create initial pre-patching records
       ansible.builtin.set_fact:
